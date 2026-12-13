@@ -24,7 +24,7 @@ from sqlalchemy.orm import selectinload
 
 from backend.app.core.settings import get_settings
 from backend.app.events.messages import PublishDeadLettered, PublishResult, Topics
-from backend.app.models import AuditLog, Post, PostTarget, PublishAttempt
+from backend.app.models import AuditLog, Post, PostTarget, PublishAttempt, SocialAccount
 from backend.app.pipeline.queueing import add_outbox, apply_post_status
 from backend.app.pipeline.state import backoff_seconds, out_of_attempts
 
@@ -46,12 +46,19 @@ async def apply_result(session: AsyncSession, result: PublishResult) -> bool:
         await session.scalars(
             select(PostTarget)
             .where(PostTarget.id == result.target_id)
+            .options(
+                selectinload(PostTarget.social_account).selectinload(SocialAccount.oauth_token)
+            )
             .execution_options(populate_existing=True)
             .with_for_update(of=PostTarget)
         )
     ).first()
     if target is None:
         return False
+    # Capture before loading Post: `selectinload(Post.targets)` with `populate_existing`
+    # refreshes `target` and unloads `target.social_account`.
+    social_account = target.social_account
+    has_oauth_token = social_account.oauth_token is not None
     # The post is loaded on its own: loading it through the target would have the nested
     # `Post.targets` load refresh this very target and silently unload its `post`.
     post = (
@@ -96,10 +103,17 @@ async def apply_result(session: AsyncSession, result: PublishResult) -> bool:
             attempt.state, attempt.platform_post_id = "succeeded", result.platform_post_id
             target.status, target.error = "published", None
             target.platform_post_id = result.platform_post_id
+            target.platform_url = result.platform_url
             target.next_attempt_at = None
         case "failed_permanent":
             attempt.state = "failed_permanent"
             target.status, target.error, target.next_attempt_at = "failed", result.error, None
+            err_l = (result.error or "").lower()
+            if has_oauth_token and (
+                "revoked" in err_l or "authorization" in err_l or "expired" in err_l
+            ):
+                social_account.status = "needs_reauth"
+                social_account.needs_reauth_reason = result.error
         case "needs_review":
             attempt.state = "unknown"
             target.status, target.error, target.next_attempt_at = "needs_review", result.error, None

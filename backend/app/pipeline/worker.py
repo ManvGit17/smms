@@ -41,6 +41,7 @@ from backend.app.adapters.base import (
     ReconcileUnavailable,
     TransientPlatformError,
 )
+from backend.app.adapters.registry import get_adapter_for_account
 from backend.app.core.redis import TokenBucket
 from backend.app.core.settings import get_settings
 from backend.app.events.messages import (
@@ -50,7 +51,7 @@ from backend.app.events.messages import (
     UnreadableMessage,
     parse,
 )
-from backend.app.models import Post, PostTarget, PublishAttempt
+from backend.app.models import Post, PostTarget, PublishAttempt, SocialAccount
 
 logger = logging.getLogger(__name__)
 
@@ -139,7 +140,7 @@ async def _claim(
                 select(PostTarget)
                 .where(PostTarget.id == request.target_id)
                 .options(
-                    selectinload(PostTarget.social_account),
+                    selectinload(PostTarget.social_account).selectinload(SocialAccount.oauth_token),
                     selectinload(PostTarget.post).selectinload(Post.media),
                 )
                 .execution_options(populate_existing=True)
@@ -151,6 +152,9 @@ async def _claim(
             return None  # a duplicate, or someone else has it
 
         post, account, now = target.post, target.social_account, _now()
+        active_adapter = (
+            get_adapter_for_account(account) if account.oauth_token is not None else adapter
+        )
         attempts = list(
             (
                 await session.scalars(
@@ -162,6 +166,17 @@ async def _claim(
         )
         previous = attempts[0] if attempts else None
         number = previous.number + 1 if previous else 1
+        if account.status == "needs_reauth":
+            attempt = await _open_attempt(session, target, post, number, now)
+            result = _result(
+                request,
+                "failed_permanent",
+                attempt.id,
+                target.attempt_count,
+                error="Account authorization was revoked; please reconnect.",
+            )
+            await session.commit()
+            return result
         needs_reconcile = previous is not None and previous.state in ("publishing", "unknown")
         if previous is not None and previous.state == "publishing":
             previous.state, previous.finished_at = "unknown", now
@@ -180,7 +195,9 @@ async def _claim(
             unsure = [a.started_at for a in attempts if a.state in ("publishing", "unknown")]
             since = min(unsure) - RECONCILE_SKEW if unsure else now - RECONCILE_SKEW
             try:
-                found = await adapter.find_recent(account.account_id, send.fingerprint, since)
+                found = await active_adapter.find_recent(
+                    account.account_id, send.fingerprint, since
+                )
             except ReconcileUnavailable as e:
                 attempt = await _open_attempt(session, target, post, number, now)
                 result = _result(
@@ -209,7 +226,7 @@ async def _claim(
             )  # fmt: skip
 
         attempt = await _open_attempt(session, target, post, number, now)
-        work = Work(request, attempt.id, target.attempt_count, send, adapter)
+        work = Work(request, attempt.id, target.attempt_count, send, active_adapter)
         await session.commit()  # BEFORE the platform call: this row is the crash marker
         return work
 
