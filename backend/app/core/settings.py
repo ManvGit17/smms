@@ -70,6 +70,17 @@ class Settings(BaseSettings):
     # Where API rate limits are counted: "memory" (one process) or "redis" (shared).
     rate_limit_backend: Literal["memory", "redis"] = "memory"
 
+    # --- platform OAuth & envelope encryption -------------------------
+    token_key_id: str = "v1"
+    token_encryption_key: SecretStr | None = None
+    token_previous_keys: dict[str, str] = Field(default_factory=dict)
+    mastodon_client_id: str | None = None
+    mastodon_client_secret: SecretStr | None = None
+    mastodon_default_instance: str = "https://mastodon.social"
+    bluesky_pds_url: str = "https://bsky.social"
+    token_refresh_interval_seconds: float = Field(default=60.0, gt=0)
+    token_refresh_skew_seconds: int = Field(default=300, ge=30)
+
     # Browsers treat http://localhost as a secure context, so Secure cookies work locally.
     cookie_secure: bool = True
     rate_limit_enabled: bool = True
