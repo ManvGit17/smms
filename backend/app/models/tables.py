@@ -34,7 +34,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.models.base import Base, created_at_col, updated_at_col, uuid_pk
 
 ROLES = ("Admin", "Creator", "Analyst", "Client")
-PLATFORMS = ("Facebook", "Twitter", "Instagram", "LinkedIn")
+PLATFORMS = ("Facebook", "Twitter", "Instagram", "LinkedIn", "Mastodon", "Bluesky")
+ACCOUNT_STATUSES = ("connected", "needs_reauth")
 POST_STATUSES = (
     "draft",
     "scheduled",
@@ -135,10 +136,43 @@ class SocialAccount(Base):
     platform: Mapped[str] = mapped_column(_enum(PLATFORMS, "platform"))
     account_id: Mapped[str] = mapped_column(String(255))
     display_name: Mapped[str | None] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(
+        _enum(ACCOUNT_STATUSES, "account_status"),
+        server_default="connected",
+        default="connected",
+    )
+    instance_url: Mapped[str | None] = mapped_column(String(255))
+    needs_reauth_reason: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
     created_at: Mapped[dt.datetime] = created_at_col()
+
+    oauth_token: Mapped[OAuthToken | None] = relationship(
+        back_populates="social_account", cascade="all, delete-orphan", uselist=False
+    )
+
+
+class OAuthToken(Base):
+    """Encrypted OAuth / session tokens for one connected social account.
+
+    Stored separately from `social_accounts` and never included in API responses or logs.
+    """
+
+    __tablename__ = "oauth_tokens"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    social_account_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("social_accounts.id", ondelete="CASCADE"), unique=True
+    )
+    key_id: Mapped[str] = mapped_column(String(64))
+    wrapped_dek: Mapped[bytes] = mapped_column(LargeBinary)
+    access_ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
+    refresh_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[dt.datetime] = updated_at_col()
+
+    social_account: Mapped[SocialAccount] = relationship(back_populates="oauth_token")
 
 
 class Post(Base):
@@ -188,6 +222,7 @@ class PostTarget(Base):
     )
     status: Mapped[str] = mapped_column(_enum(TARGET_STATUSES, "target_status"), default="pending")
     platform_post_id: Mapped[str | None] = mapped_column(String(255))
+    platform_url: Mapped[str | None] = mapped_column(String(512))
     error: Mapped[str | None] = mapped_column(Text)
     attempt_count: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
     # The retry budget ("give up after N attempts") counts from here: a manual retry sets

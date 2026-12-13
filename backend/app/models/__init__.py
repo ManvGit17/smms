@@ -1,5 +1,6 @@
 from backend.app.models.base import Base
 from backend.app.models.tables import (
+    ACCOUNT_STATUSES,
     ATTEMPT_STATES,
     PLATFORMS,
     POST_STATUSES,
@@ -7,6 +8,7 @@ from backend.app.models.tables import (
     AuditLog,
     Invitation,
     MediaAsset,
+    OAuthToken,
     OutboxMessage,
     Post,
     PostTarget,
@@ -19,6 +21,7 @@ from backend.app.models.tables import (
 )
 
 __all__ = [
+    "ACCOUNT_STATUSES",
     "ATTEMPT_STATES",
     "PLATFORMS",
     "POST_STATUSES",
@@ -27,6 +30,7 @@ __all__ = [
     "Base",
     "Invitation",
     "MediaAsset",
+    "OAuthToken",
     "OutboxMessage",
     "Post",
     "PostTarget",

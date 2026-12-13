@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 Role = Literal["Admin", "Creator", "Analyst", "Client"]
-Platform = Literal["Facebook", "Twitter", "Instagram", "LinkedIn"]
+Platform = Literal["Facebook", "Twitter", "Instagram", "LinkedIn", "Mastodon", "Bluesky"]
 PostStatus = Literal[
     "draft",
     "scheduled",

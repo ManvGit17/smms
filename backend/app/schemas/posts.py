@@ -43,6 +43,7 @@ class TargetOut(Schema):
     attempt_count: int
     next_attempt_at: dt.datetime | None  # when a waiting target will be tried again
     platform_post_id: str | None
+    platform_url: str | None = None
 
 
 class ResolveRequest(BaseModel):
@@ -93,6 +94,7 @@ class PostOut(Schema):
                     attempt_count=t.attempt_count,
                     next_attempt_at=t.next_attempt_at,
                     platform_post_id=t.platform_post_id,
+                    platform_url=t.platform_url,
                 )
                 for t in post.targets
             ],

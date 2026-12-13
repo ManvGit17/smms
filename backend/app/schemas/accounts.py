@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import datetime as dt
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
 from backend.app.schemas.common import Platform, Schema
 
 ExternalId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+AccountStatus = Literal["connected", "needs_reauth"]
 
 
 class AccountOut(Schema):
@@ -18,7 +19,21 @@ class AccountOut(Schema):
     platform: Platform
     account_id: str
     display_name: str | None
+    status: AccountStatus = "connected"
+    instance_url: str | None = None
+    needs_reauth_reason: str | None = None
     created_at: dt.datetime
+
+
+class OAuthStartOut(Schema):
+    authorize_url: str
+    state: str
+
+
+class BlueskyConnectIn(BaseModel):
+    handle: ExternalId
+    app_password: Annotated[str, StringConstraints(min_length=4, max_length=255)]
+    pds_url: Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)] | None = None
 
 
 class AccountCreate(BaseModel):
