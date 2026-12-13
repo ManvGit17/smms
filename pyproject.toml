@@ -1,0 +1,100 @@
+[project]
+name = "smms"
+version = "0.1.0"
+description = "Social media management: connect accounts, write drafts, schedule posts, publish, view analytics."
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "aiokafka==0.15.0",
+    "alembic==1.20.1",
+    "boto3==1.44.10",
+    "click==8.5.1",
+    "fastapi==0.165.0",
+    "psycopg[binary]==3.3.9",
+    "pwdlib[argon2,bcrypt]==0.4.2",
+    "pydantic-settings==2.16.3",
+    "pyjwt==2.15.1",
+    "python-multipart==0.0.34",
+    "redis==8.2.0",
+    "sqlalchemy[asyncio]==2.1.9",
+    "tzdata==2026.6",
+    "uvicorn==0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "bandit==1.9.4",
+    "httpx==0.28.1",
+    "mypy==2.4.1",
+    "pathspec==1.1.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "pytest-timeout==2.4.0",
+    "python-dotenv==1.2.4",
+    "ruff==0.17.6",
+    "testcontainers==4.15.0",
+]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = ["-ra", "--tb=short", "--strict-markers"]
+timeout = 300
+# One event loop for the whole run, so session-scoped async fixtures (the database
+# engine) and the tests that use them live on the same loop.
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+    "unit: Unit tests (fast, isolated)",
+    "integration: Integration tests (component interactions)",
+    "system: System tests (end-to-end workflows)",
+    "slow: Slow running tests",
+    "database: Tests that require database access",
+    "real_limits: Run with rate limiting switched on, as in production",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Alembic writes these files; keep them as generated.
+"migrations/versions/*.py" = ["E501", "I001", "UP007", "UP035"]
+# Tests list many one-line cases and long assertions; wrapping them hides the table.
+"tests/**/*.py" = ["E501"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.14"
+files = ["backend"]
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# These libraries ship no type information.
+module = ["boto3.*", "botocore.*", "aiokafka.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["backend"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+# ---------------------------------------------------------------- bandit
+[tool.bandit]
+exclude_dirs = [".venv", "tests"]
