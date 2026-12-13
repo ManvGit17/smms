@@ -20,6 +20,7 @@ EXPECTED_TABLES = {
     "audit_log",
     "invitations",
     "media_assets",
+    "oauth_tokens",
     "outbox",
     "post_targets",
     "posts",

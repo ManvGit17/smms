@@ -38,6 +38,9 @@ PROTECTED: list[tuple[str, str, Permission, dict]] = [
     ("DELETE", f"/posts/{ID}/media/{ID}", Permission.EDIT_POSTS, {}),
     ("POST", "/accounts", Permission.MANAGE_ACCOUNTS, {"json": {"platform": "Twitter", "account_id": "matrix_acct"}}),
     ("POST", "/accounts/bulk", Permission.MANAGE_ACCOUNTS, {"json": {"platform": "Twitter", "account_ids": ["matrix_b"]}}),
+    ("GET", "/accounts/connect/Mastodon", Permission.MANAGE_ACCOUNTS, {}),
+    ("GET", "/accounts/callback/Mastodon", Permission.MANAGE_ACCOUNTS, {}),
+    ("POST", "/accounts/bluesky", Permission.MANAGE_ACCOUNTS, {"json": {"handle": "alice.bsky.social", "app_password": "xxxx-xxxx-xxxx-xxxx"}}),
     ("DELETE", f"/accounts/{ID}", Permission.MANAGE_ACCOUNTS, {}),
     ("PATCH", f"/workspaces/current/members/{ID}", Permission.MANAGE_MEMBERS, {"json": {"role": "Client"}}),
     ("DELETE", f"/workspaces/current/members/{ID}", Permission.MANAGE_MEMBERS, {}),
@@ -151,6 +154,7 @@ async def test_every_route_is_classified(client):
                 "asset_id",
             ):
                 normalised = normalised.replace("{" + name + "}", ID)
+            normalised = normalised.replace("{platform}", "Mastodon")
             if (method, normalised) not in known:
                 unclassified.append(f"{method} {path}")
     assert unclassified == [], (

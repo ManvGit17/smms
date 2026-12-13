@@ -301,6 +301,9 @@ class TestAccountsApi:
             "platform",
             "account_id",
             "display_name",
+            "status",
+            "instance_url",
+            "needs_reauth_reason",
             "created_at",
         }
         page = (await client.get(f"{API}/accounts")).json()
