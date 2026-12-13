@@ -87,6 +87,21 @@ def create_topics_command() -> None:
         click.echo(f"{topic}: {state} ({partitions[topic]} partitions)")
 
 
+@cli.command("rotate-token-keys")
+def rotate_token_keys_command() -> None:
+    """Re-wrap stored OAuth token DEKs under the active SMMS_TOKEN_KEY_ID."""
+    from backend.app.services.oauth_service import rotate_token_keys
+
+    async def work() -> int:
+        async with db.get_session_factory()() as session:
+            count = await rotate_token_keys(session)
+            await session.commit()
+            return count
+
+    rotated = run(work)
+    click.echo(f"Rotated encryption key for {rotated} token record(s).")
+
+
 def main() -> None:
     cli()
 
