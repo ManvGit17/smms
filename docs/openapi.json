@@ -41,7 +41,9 @@
               "Facebook",
               "Twitter",
               "Instagram",
-              "LinkedIn"
+              "LinkedIn",
+              "Mastodon",
+              "Bluesky"
             ],
             "title": "Platform",
             "type": "string"
@@ -81,14 +83,47 @@
             "title": "Id",
             "type": "string"
           },
+          "instance_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance Url"
+          },
+          "needs_reauth_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Reauth Reason"
+          },
           "platform": {
             "enum": [
               "Facebook",
               "Twitter",
               "Instagram",
-              "LinkedIn"
+              "LinkedIn",
+              "Mastodon",
+              "Bluesky"
             ],
             "title": "Platform",
+            "type": "string"
+          },
+          "status": {
+            "default": "connected",
+            "enum": [
+              "connected",
+              "needs_reauth"
+            ],
+            "title": "Status",
             "type": "string"
           }
         },
@@ -100,6 +135,40 @@
           "created_at"
         ],
         "title": "AccountOut",
+        "type": "object"
+      },
+      "BlueskyConnectIn": {
+        "properties": {
+          "app_password": {
+            "maxLength": 255,
+            "minLength": 4,
+            "title": "App Password",
+            "type": "string"
+          },
+          "handle": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Handle",
+            "type": "string"
+          },
+          "pds_url": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pds Url"
+          }
+        },
+        "required": [
+          "handle",
+          "app_password"
+        ],
+        "title": "BlueskyConnectIn",
         "type": "object"
       },
       "Body_posts_add_media": {
@@ -137,7 +206,9 @@
               "Facebook",
               "Twitter",
               "Instagram",
-              "LinkedIn"
+              "LinkedIn",
+              "Mastodon",
+              "Bluesky"
             ],
             "title": "Platform",
             "type": "string"
@@ -431,6 +502,24 @@
           "message"
         ],
         "title": "Message",
+        "type": "object"
+      },
+      "OAuthStartOut": {
+        "properties": {
+          "authorize_url": {
+            "title": "Authorize Url",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authorize_url",
+          "state"
+        ],
+        "title": "OAuthStartOut",
         "type": "object"
       },
       "Page_AccountOut_": {
@@ -1011,7 +1100,9 @@
               "Facebook",
               "Twitter",
               "Instagram",
-              "LinkedIn"
+              "LinkedIn",
+              "Mastodon",
+              "Bluesky"
             ],
             "title": "Platform",
             "type": "string"
@@ -1026,6 +1117,17 @@
               }
             ],
             "title": "Platform Post Id"
+          },
+          "platform_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Url"
           },
           "social_account_id": {
             "format": "uuid",
@@ -1354,7 +1456,7 @@
         ]
       },
       "post": {
-        "description": "The platform's OAuth step is simulated.",
+        "description": "The platform's OAuth step is simulated for Facebook, Instagram, X and LinkedIn.",
         "operationId": "accounts_connect_account",
         "requestBody": {
           "content": {
@@ -1432,6 +1534,75 @@
         ]
       }
     },
+    "/api/v1/accounts/bluesky": {
+      "post": {
+        "operationId": "accounts_connect_bluesky_account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlueskyConnectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Connect a Bluesky account via handle and App Password",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
     "/api/v1/accounts/bulk": {
       "post": {
         "description": "Each account succeeds or is skipped on its own; the response lists both.",
@@ -1497,6 +1668,221 @@
           }
         ],
         "summary": "Connect several accounts of one platform",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/accounts/callback/{platform}": {
+      "get": {
+        "operationId": "accounts_oauth_callback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Facebook",
+                "Twitter",
+                "Instagram",
+                "LinkedIn",
+                "Mastodon",
+                "Bluesky"
+              ],
+              "title": "Platform",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": true,
+            "schema": {
+              "maxLength": 256,
+              "minLength": 8,
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Complete OAuth 2.0 + PKCE callback and store encrypted tokens",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/accounts/connect/{platform}": {
+      "get": {
+        "operationId": "accounts_start_oauth_connect",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Facebook",
+                "Twitter",
+                "Instagram",
+                "LinkedIn",
+                "Mastodon",
+                "Bluesky"
+              ],
+              "title": "Platform",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instance_url",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instance Url"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Start OAuth 2.0 + PKCE connection for a platform",
         "tags": [
           "accounts"
         ]

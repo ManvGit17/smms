@@ -3,8 +3,10 @@
 A social media management tool: connect accounts, write drafts, schedule posts and publish
 them. It is a typed HTTP API (FastAPI) with a Kafka publishing pipeline and its workers.
 
-> **Status:** in development. Posts go to a built-in fake platform, so the whole app runs
-> with no external accounts or paid keys.
+> **Status:** in development. The Mastodon and Bluesky adapters are covered by recorded
+> contract tests and have not yet been checked against real accounts. Without connected
+> accounts, posts go to a built-in fake platform, so the whole app runs with no external
+> accounts or paid keys.
 
 ## What works today
 
@@ -13,12 +15,15 @@ them. It is a typed HTTP API (FastAPI) with a Kafka publishing pipeline and its 
 - **Workspaces:** data belongs to a workspace. A user can belong to several, with a role in
   each (Admin, Creator, Analyst, Client). Admins manage members, roles and invitations.
   What each role may do is in [docs/permissions.md](docs/permissions.md).
-- **Social accounts:** Facebook, Instagram, X/Twitter and LinkedIn accounts can be added;
-  the platforms are **simulated**.
+- **Social accounts:** connect Mastodon (OAuth 2.0 with PKCE) and Bluesky (app password).
+  Tokens are stored encrypted (AES-256-GCM envelope encryption with key rotation) and
+  refreshed in the background; a revoked account is marked as needing reconnection.
+  Facebook, Instagram, X/Twitter and LinkedIn accounts can be added but are **simulated**.
 - **Posts:** write drafts, attach images or videos (stored in S3-compatible object storage),
   schedule in any time zone, edit, delete, publish and retry. Publishing goes through a
   Kafka pipeline (below): scheduled posts publish by themselves when their time comes, and
-  failures are retried with back-off.
+  failures are retried with back-off. Each platform's length and media rules are checked
+  before a post is queued.
 
 The API is described in [docs/openapi.json](docs/openapi.json) and, while the server runs,
 at `/docs` (Swagger UI), `/redoc` and `/openapi.json`. Errors are `application/problem+json`
@@ -74,13 +79,14 @@ uv run python -m backend.app.cli create-topics
 uv run python -m backend.app.workers.dev
 ```
 
-`workers.dev` runs the scheduler, outbox relay, publisher and result consumer as tasks in
-one process, which is enough for local use. In production each is its own process:
-`python -m backend.app.workers.scheduler`, `.relay`, `.publisher`, `.results`; you may run
-several publishers. Kafka UI for looking at the topics is optional:
+`workers.dev` runs the scheduler, outbox relay, publisher, result consumer and token
+refresher as tasks in one process, which is enough for local use. In production each is its own process:
+`python -m backend.app.workers.scheduler`, `.relay`, `.publisher`, `.results`, `.refresher`;
+you may run several publishers. Kafka UI for looking at the topics is optional:
 `docker compose --profile tools up -d kafka-ui`, then http://127.0.0.1:8080.
 
-The fake platform decides how to behave from the account's identifier, for example
+Accounts without stored tokens use the fake platform. It decides how to behave from the
+account's identifier, for example
 `fake-transient-2` fails twice and then works, `fake-always-perm` is always rejected,
 `fake-slow-6` takes six seconds, and `fake-crash-after` accepts the post and then kills
 the worker. The full table is at the top of `backend/app/adapters/fake.py`.
@@ -143,14 +149,14 @@ uv run bandit -c pyproject.toml -r . -ll
 | `backend/app/main.py` | The FastAPI app: middleware, error handling, routers |
 | `backend/app/api/` | Routers (one per area) and the shared dependencies: current user, CSRF, permissions |
 | `backend/app/schemas/` | Pydantic request and response models |
-| `backend/app/services/` | The rules: sign-up and sessions, workspaces, accounts, posts and publishing |
+| `backend/app/services/` | The rules: sign-up and sessions, workspaces, accounts and OAuth, posts and publishing |
 | `backend/app/repositories/` | Database queries. Workspace queries cannot run without a workspace id |
 | `backend/app/models/` | The database tables (SQLAlchemy) |
 | `backend/app/core/` | Settings, database session, errors, permissions, tokens, storage, Kafka and Redis helpers |
 | `backend/app/pipeline/` | The publishing rules: queueing, the outbox relay, the worker, applying results |
 | `backend/app/events/` | The Kafka message models (versioned) and topic names |
-| `backend/app/adapters/` | The platform adapter interface and the fake platform |
-| `backend/app/workers/` | One entry point per process: scheduler, relay, publisher, results, dev |
+| `backend/app/adapters/` | The platform adapter interface, Mastodon, Bluesky and the fake platform |
+| `backend/app/workers/` | One entry point per process: scheduler, relay, publisher, results, refresher, dev |
 | `migrations/` | Alembic migrations: the only thing that creates tables |
 | `tests/` | pytest suite: unit, integration, api, pipeline |
 | `scripts/` | Project checks and the OpenAPI snapshot export |
