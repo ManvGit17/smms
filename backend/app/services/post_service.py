@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.core.db import after_commit
 from backend.app.core.errors import Conflict, NotFound, UploadRejected, ValidationFailed
 from backend.app.core.media_types import ALLOWED_TYPES, HEADER_BYTES, extension_matches, sniff
+from backend.app.core.platform_rules import validate_variant
 from backend.app.core.storage import get_storage
 from backend.app.models import Post, SocialAccount
 from backend.app.pipeline.queueing import (
@@ -226,12 +227,31 @@ async def update_post(
 
 
 def _check_ready(post: Post) -> None:
-    """A post must say something and go somewhere before it is scheduled or published."""
+    """A post must say something, go somewhere, and obey each target platform's limits
+    before it is scheduled or published."""
     if not post.content and not post.media:
         raise ValidationFailed("A post needs text or at least one file.")
     if not post.targets:
         raise ValidationFailed(
             "Select at least one account.", errors=[{"field": "account_ids", "message": "required"}]
+        )
+    media_count = len(post.media)
+    issues: list[str] = []
+    for target in post.targets:
+        if target.social_account is None:
+            continue
+        issues.extend(
+            validate_variant(
+                target.social_account.platform,
+                post.content,
+                media_count,
+                allow_empty_text=media_count > 0,
+            )
+        )
+    if issues:
+        raise ValidationFailed(
+            issues[0],
+            errors=[{"field": "content", "message": msg} for msg in issues],
         )
 
 
