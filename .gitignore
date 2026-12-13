@@ -1,0 +1,27 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Test, coverage and tool caches
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment variables and secrets (.env.example is the only one to publish)
+.env
+.env.*
+!.env.example
+
+# Runtime data written by the app (never publish: holds user content)
+var/
+
+# OS junk
+.DS_Store
+Thumbs.db
