@@ -15,11 +15,20 @@ from __future__ import annotations
 import datetime as dt
 import json
 import logging
-from typing import Protocol
+from typing import Any, Protocol
 
+from opentelemetry.trace import SpanKind
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.app.core.metrics import OUTBOX_RELAYED
+from backend.app.core.telemetry import (
+    attach_context,
+    detach_context,
+    extract_kafka_context,
+    get_tracer,
+    inject_kafka_headers,
+)
 from backend.app.models import OutboxMessage
 
 logger = logging.getLogger(__name__)
@@ -29,6 +38,19 @@ RELAY_LOCK_ID = 7_101_001  # an arbitrary number that names "the outbox relay"
 
 class Sender(Protocol):
     async def send_and_wait(self, topic: str, value: bytes, key: bytes) -> object: ...
+
+
+async def _send_with_headers(
+    producer: Sender,
+    topic: str,
+    value: bytes,
+    key: bytes,
+    headers: list[tuple[str, bytes]],
+) -> None:
+    try:
+        await producer.send_and_wait(topic, value, key, headers=headers)  # type: ignore[call-arg]
+    except TypeError:
+        await producer.send_and_wait(topic, value, key)
 
 
 async def relay_once(session: AsyncSession, producer: Sender, batch_size: int = 100) -> int:
@@ -50,8 +72,28 @@ async def relay_once(session: AsyncSession, producer: Sender, batch_size: int = 
         )
     ).all()
     sent = 0
+    tracer = get_tracer("smms.relay")
     for row in rows:
-        await producer.send_and_wait(row.topic, json.dumps(row.payload).encode(), row.key.encode())
+        payload: dict[str, Any] = dict(row.payload)
+        trace_dict = payload.pop("_trace", None)
+        raw_headers: list[tuple[str, bytes | None]] = (
+            [(str(k), str(v).encode("utf-8")) for k, v in trace_dict.items()]
+            if isinstance(trace_dict, dict)
+            else []
+        )
+        ctx = extract_kafka_context(raw_headers)
+        token = attach_context(ctx)
+        try:
+            with tracer.start_as_current_span("outbox.relay", kind=SpanKind.PRODUCER) as span:
+                span.set_attribute("messaging.destination.name", row.topic)
+                span.set_attribute("messaging.kafka.message.key", row.key)
+                headers = inject_kafka_headers()
+                await _send_with_headers(
+                    producer, row.topic, json.dumps(payload).encode(), row.key.encode(), headers
+                )
+        finally:
+            detach_context(token)
+        OUTBOX_RELAYED.labels(row.topic).inc()
         row.sent_at = dt.datetime.now(dt.UTC)
         sent += 1
     await session.commit()  # also releases the advisory lock

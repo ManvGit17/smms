@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from backend.app.core.settings import get_settings
+from backend.app.core.telemetry import inject_kafka_headers
 from backend.app.events.messages import PublishRequested, Topics, idempotency_key
 from backend.app.models import AuditLog, OutboxMessage, Post, PostTarget, PublishAttempt
 from backend.app.pipeline.state import compute_post_status
@@ -30,7 +31,11 @@ def utcnow() -> dt.datetime:
 def add_outbox(
     session: AsyncSession, topic: str, key: str, event_payload: dict[str, object]
 ) -> None:
-    session.add(OutboxMessage(topic=topic, key=key, payload=event_payload))
+    payload = dict(event_payload)
+    headers = inject_kafka_headers()
+    if headers:
+        payload["_trace"] = {k: v.decode("utf-8") for k, v in headers}
+    session.add(OutboxMessage(topic=topic, key=key, payload=payload))
 
 
 def enqueue_target(session: AsyncSession, post: Post, target: PostTarget) -> None:

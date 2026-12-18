@@ -2,8 +2,7 @@
 
     uv run python -m backend.app.workers.dev
 
-Starts the scheduler, the outbox relay, one publisher, the result consumer and the token
-refresher as tasks of
+Starts the scheduler, the outbox relay, one publisher and the result consumer as tasks of
 a single process, which uses far less memory than four. In production each runs as its
 own process (see the other modules in this package). If the publisher "crashes" (the fake
 platform's `fake-crash-*` accounts do this on purpose) it is restarted, as a process
@@ -16,7 +15,15 @@ import asyncio
 import logging
 
 from backend.app.adapters.fake import SimulatedWorkerCrash
-from backend.app.workers import publisher, refresher, relay, results, scheduler
+from backend.app.workers import (
+    collector,
+    metrics_consumer,
+    publisher,
+    refresher,
+    relay,
+    results,
+    scheduler,
+)
 from backend.app.workers.common import run_worker
 
 logger = logging.getLogger("smms.dev")
@@ -36,6 +43,8 @@ async def run(stop: asyncio.Event) -> None:
         relay.run(stop),
         supervised_publisher(stop),
         results.run(stop),
+        collector.run(stop),
+        metrics_consumer.run(stop),
         refresher.run(stop),
     )
 

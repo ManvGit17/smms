@@ -30,6 +30,7 @@ import math
 import uuid
 from dataclasses import dataclass
 
+from opentelemetry.trace import SpanKind
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import selectinload
@@ -42,8 +43,10 @@ from backend.app.adapters.base import (
     TransientPlatformError,
 )
 from backend.app.adapters.registry import get_adapter_for_account
+from backend.app.core.metrics import PUBLISH_ATTEMPTS, PUBLISH_DLQ, PUBLISH_RETRIES
 from backend.app.core.redis import TokenBucket
 from backend.app.core.settings import get_settings
+from backend.app.core.telemetry import get_tracer
 from backend.app.events.messages import (
     PublishDeadLettered,
     PublishRequested,
@@ -106,10 +109,13 @@ async def process_request(
     except UnreadableMessage as e:
         # A poison message must not block the partition: dead-letter it and move on.
         logger.warning("dead-lettering an unreadable publish request: %s", e)
+        PUBLISH_DLQ.labels("unreadable").inc()
         return PublishDeadLettered(reason="unreadable message", detail=str(e))
 
     claimed = await _claim(factory, adapter, bucket, request)
     if claimed is None or isinstance(claimed, PublishResult):
+        if isinstance(claimed, PublishResult) and claimed.outcome == "deferred":
+            PUBLISH_RETRIES.labels(request.platform, "rate_limited").inc()
         return claimed
     return await _publish(adapter, claimed)
 
@@ -234,36 +240,49 @@ async def _claim(
 async def _publish(adapter: PlatformAdapter, work: Work) -> PublishResult:
     settings = get_settings()
     request = work.request
-    try:
-        published = await asyncio.wait_for(
-            work.adapter.publish(work.publish), timeout=settings.publish_timeout_seconds
-        )
-    except PermanentPlatformError as e:
-        return _result(request, "failed_permanent", work.attempt_id, work.attempt_no, error=str(e))
-    except TransientPlatformError as e:
+    tracer = get_tracer("smms.publisher")
+    with tracer.start_as_current_span("platform.publish", kind=SpanKind.CLIENT) as span:
+        span.set_attribute("smms.platform", request.platform)
+        span.set_attribute("smms.post_id", str(request.post_id))
+        span.set_attribute("smms.attempt_no", work.attempt_no)
+        try:
+            published = await asyncio.wait_for(
+                work.adapter.publish(work.publish), timeout=settings.publish_timeout_seconds
+            )
+        except PermanentPlatformError as e:
+            PUBLISH_ATTEMPTS.labels(request.platform, "failed_permanent").inc()
+            return _result(
+                request, "failed_permanent", work.attempt_id, work.attempt_no, error=str(e)
+            )
+        except TransientPlatformError as e:
+            PUBLISH_ATTEMPTS.labels(request.platform, "failed_transient").inc()
+            PUBLISH_RETRIES.labels(request.platform, "transient").inc()
+            return _result(
+                request, "failed_transient", work.attempt_id, work.attempt_no,
+                error=str(e), retry_after_seconds=e.retry_after_seconds,
+            )  # fmt: skip
+        except TimeoutError:
+            PUBLISH_ATTEMPTS.labels(request.platform, "ambiguous").inc()
+            return _result(
+                request,
+                "ambiguous",
+                work.attempt_id,
+                work.attempt_no,
+                error="The platform did not answer in time.",
+            )
+        except Exception as e:  # noqa: BLE001 - an adapter bug must not kill the worker
+            PUBLISH_ATTEMPTS.labels(request.platform, "ambiguous").inc()
+            logger.exception("unexpected error from the platform adapter")
+            return _result(
+                request,
+                "ambiguous",
+                work.attempt_id,
+                work.attempt_no,
+                error=f"Unexpected error: {type(e).__name__}",
+            )
+        PUBLISH_ATTEMPTS.labels(request.platform, "succeeded").inc()
         return _result(
-            request, "failed_transient", work.attempt_id, work.attempt_no,
-            error=str(e), retry_after_seconds=e.retry_after_seconds,
+            request, "succeeded", work.attempt_id, work.attempt_no,
+            platform_post_id=published.platform_post_id,
+            platform_url=published.url,
         )  # fmt: skip
-    except TimeoutError:
-        return _result(
-            request,
-            "ambiguous",
-            work.attempt_id,
-            work.attempt_no,
-            error="The platform did not answer in time.",
-        )
-    except Exception as e:  # noqa: BLE001 - an adapter bug must not kill the worker
-        logger.exception("unexpected error from the platform adapter")
-        return _result(
-            request,
-            "ambiguous",
-            work.attempt_id,
-            work.attempt_no,
-            error=f"Unexpected error: {type(e).__name__}",
-        )
-    return _result(
-        request, "succeeded", work.attempt_id, work.attempt_no,
-        platform_post_id=published.platform_post_id,
-        platform_url=published.url,
-    )  # fmt: skip
