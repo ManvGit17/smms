@@ -162,6 +162,7 @@ async def get_trending(
             comments=r.comments,
             reach=r.reach,
             engagement_rate=analytics_service.engagement_rate(r),
+            content_summary=r.content_summary,
         )
         for r in rows
     ]

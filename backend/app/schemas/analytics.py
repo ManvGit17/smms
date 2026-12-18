@@ -45,6 +45,7 @@ class TrendingPost(Schema):
     comments: int
     reach: int
     engagement_rate: float
+    content_summary: str
 
 
 class PostMetrics(Schema):

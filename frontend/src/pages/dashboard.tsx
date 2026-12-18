@@ -7,6 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui/feedback";
 import { useMe } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { rulesFor } from "@/lib/platforms";
 
 const ROLE_TIPS: Record<string, string> = {
   Admin: "You can do everything here: write and publish posts, connect accounts, see analytics and manage your team.",
@@ -120,9 +121,10 @@ export function DashboardPage() {
                 )}
                 <ol className="divide-y divide-line">
                   {trending.data.items.map((t) => (
-                    <li key={t.post_identifier} className="flex items-center justify-between py-2 text-sm">
-                      <span>
-                        {t.platform} <span className="text-muted">· {t.post_identifier}</span>
+                    <li key={t.post_identifier} className="flex items-center justify-between gap-3 py-2 text-sm">
+                      <span className="min-w-0">
+                        <span className="block truncate">{t.content_summary || "Untitled post"}</span>
+                        <span className="text-xs text-muted">{rulesFor(t.platform).name}</span>
                       </span>
                       <span className="tabular-nums text-muted">{t.engagement_rate}% engagement</span>
                     </li>

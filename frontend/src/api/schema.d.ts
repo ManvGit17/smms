@@ -1661,6 +1661,8 @@ export interface components {
         TrendingPost: {
             /** Comments */
             comments: number;
+            /** Content Summary */
+            content_summary: string;
             /** Engagement Rate */
             engagement_rate: number;
             /** Likes */

@@ -1827,6 +1827,10 @@
             "title": "Comments",
             "type": "integer"
           },
+          "content_summary": {
+            "title": "Content Summary",
+            "type": "string"
+          },
           "engagement_rate": {
             "title": "Engagement Rate",
             "type": "number"
@@ -1854,7 +1858,8 @@
           "likes",
           "comments",
           "reach",
-          "engagement_rate"
+          "engagement_rate",
+          "content_summary"
         ],
         "title": "TrendingPost",
         "type": "object"

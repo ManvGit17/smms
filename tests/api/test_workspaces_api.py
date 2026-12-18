@@ -355,6 +355,7 @@ class TestAnalyticsApi:
         assert (
             len(trending) == 2 and trending[0]["engagement_rate"] >= trending[1]["engagement_rate"]
         )
+        assert {t["content_summary"] for t in trending} == {"First", "Second"}
         details = (await client.get(f"{API}/analytics/posts/fb_real_1")).json()
         assert details["source"] == "real" and details["metrics"]["likes"] == 550
         assert len(details["history"]) == 1
