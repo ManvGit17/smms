@@ -36,12 +36,26 @@ PROTECTED: list[tuple[str, str, Permission, dict]] = [
     ("POST", f"/posts/{ID}/targets/{ID}/resolve", Permission.EDIT_POSTS, {"posted": True}),
     ("POST", f"/posts/{ID}/media", Permission.EDIT_POSTS, FILES),
     ("DELETE", f"/posts/{ID}/media/{ID}", Permission.EDIT_POSTS, {}),
+    ("GET", "/transcription/config", Permission.EDIT_POSTS, {}),
+    ("POST", "/transcription/upload", Permission.EDIT_POSTS, {"files": {"file": ("a.wav", b"RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x40\x1f\x00\x00\x80\x3e\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00", "audio/wav")}}),
+    ("GET", f"/transcription/{ID}", Permission.EDIT_POSTS, {}),
+    ("POST", "/composer/adapt", Permission.EDIT_POSTS, {"json": {"transcript": "hello world", "platforms": ["Twitter"]}}),
     ("POST", "/accounts", Permission.MANAGE_ACCOUNTS, {"json": {"platform": "Twitter", "account_id": "matrix_acct"}}),
     ("POST", "/accounts/bulk", Permission.MANAGE_ACCOUNTS, {"json": {"platform": "Twitter", "account_ids": ["matrix_b"]}}),
     ("GET", "/accounts/connect/Mastodon", Permission.MANAGE_ACCOUNTS, {}),
     ("GET", "/accounts/callback/Mastodon", Permission.MANAGE_ACCOUNTS, {}),
     ("POST", "/accounts/bluesky", Permission.MANAGE_ACCOUNTS, {"json": {"handle": "alice.bsky.social", "app_password": "xxxx-xxxx-xxxx-xxxx"}}),
     ("DELETE", f"/accounts/{ID}", Permission.MANAGE_ACCOUNTS, {}),
+    ("GET", "/analytics/platforms", Permission.VIEW_ANALYTICS, {}),
+    ("GET", "/analytics/summary", Permission.VIEW_ANALYTICS, {}),
+    ("GET", "/analytics/posts", Permission.VIEW_ANALYTICS, {}),
+    ("GET", "/analytics/posts/fb_post_1", Permission.VIEW_ANALYTICS, {}),
+    ("GET", "/analytics/trending", Permission.VIEW_ANALYTICS, {}),
+    ("GET", "/analytics/export.csv", Permission.VIEW_ANALYTICS, {}),
+    ("GET", "/analytics/export.pdf", Permission.VIEW_ANALYTICS, {}),
+    ("POST", "/analytics/exports", Permission.VIEW_ANALYTICS, {"json": {"format": "csv"}}),
+    ("GET", f"/analytics/exports/{ID}", Permission.VIEW_ANALYTICS, {}),
+    ("GET", f"/analytics/exports/{ID}/download", Permission.VIEW_ANALYTICS, {}),
     ("PATCH", f"/workspaces/current/members/{ID}", Permission.MANAGE_MEMBERS, {"json": {"role": "Client"}}),
     ("DELETE", f"/workspaces/current/members/{ID}", Permission.MANAGE_MEMBERS, {}),
     ("POST", "/workspaces/current/invitations", Permission.MANAGE_MEMBERS, {"json": {"email": "x@example.com", "role": "Client"}}),
@@ -57,6 +71,10 @@ ANY_LOGGED_IN = [
 ]  # fmt: skip
 
 # Work without logging in (they protect themselves another way: rate limits, signed links).
+# A stream never finishes, so it cannot go through the loop above; tests/api/test_events_api.py
+# checks it (login needed, any member may listen).
+STREAMS = [("GET", "/events")]
+
 PUBLIC = [
     ("POST", "/auth/register"), ("POST", "/auth/verify-email"), ("POST", "/auth/resend-verification"),
     ("POST", "/auth/login"), ("POST", "/auth/refresh"), ("POST", "/auth/logout"),
@@ -137,7 +155,7 @@ async def test_account_wide_endpoints_need_a_login(client):
 async def test_every_route_is_classified(client):
     """Adding an endpoint without deciding who may call it fails here."""
     known = {(m, API + p) for m, p, *_ in PROTECTED} | {(m, API + p) for m, p in ANY_LOGGED_IN}
-    known |= {(m, API + p) for m, p in PUBLIC}
+    known |= {(m, API + p) for m, p in PUBLIC} | {(m, API + p) for m, p in STREAMS}
     unclassified = []
     for route in app.routes:
         path = getattr(route, "path", "")
@@ -152,8 +170,10 @@ async def test_every_route_is_classified(client):
                 "user_id",
                 "invitation_id",
                 "asset_id",
+                "job_id",
             ):
                 normalised = normalised.replace("{" + name + "}", ID)
+            normalised = normalised.replace("{post_identifier}", "fb_post_1")
             normalised = normalised.replace("{platform}", "Mastodon")
             if (method, normalised) not in known:
                 unclassified.append(f"{method} {path}")
