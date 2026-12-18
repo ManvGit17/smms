@@ -49,6 +49,9 @@ class Settings(BaseSettings):
 
     # Where the web app lives; emailed links (verify, reset, invite) point here.
     public_url: str = "http://127.0.0.1:8000"
+    # The built web interface (`pnpm build` in frontend/). Served by the API when it exists.
+    frontend_dist: str = "frontend/dist"
+
     # --- publishing pipeline -----------------------------------------------------
     kafka_bootstrap: str = "127.0.0.1:9094"
     # Topics are named "<prefix>.publish.requested" and so on; tests use their own prefix.
@@ -70,7 +73,30 @@ class Settings(BaseSettings):
     # Where API rate limits are counted: "memory" (one process) or "redis" (shared).
     rate_limit_backend: Literal["memory", "redis"] = "memory"
 
-    # --- platform OAuth & envelope encryption -------------------------
+    # --- analytics collection ----------------------------------------------------
+    metrics_collector_interval_seconds: float = Field(default=60.0, gt=0)
+    metrics_max_age_days: int = Field(default=30, ge=1)
+    analytics_quota_per_hour: int = Field(default=60, ge=1)
+    analytics_export_async_threshold_days: int = Field(default=90, ge=1)
+
+    # --- voice input & AI composer -----------------------------------------------
+    # "browser" (Web Speech API, default), "whisper" (local CPU), or "fake" (tests).
+    transcriber_provider: Literal["browser", "whisper", "fake"] = "browser"
+    whisper_model: str = "tiny"
+    max_audio_bytes: int = Field(default=25 * 1024 * 1024, ge=1024)
+    max_audio_seconds: int = Field(default=120, ge=1)
+    # Optional OpenAI-compatible endpoint (e.g. local Ollama). Off when unset.
+    llm_base_url: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_model: str = "llama3.2"
+
+    # --- observability -----------------------------------------------------------
+    log_format: Literal["text", "json"] = "text"
+    otel_service_name: str = "smms"
+    otel_console: bool = False
+    worker_health_port: int = Field(default=0, ge=0, le=65535)
+
+    # --- platform OAuth & envelope encryption ------------------------------------
     token_key_id: str = "v1"
     token_encryption_key: SecretStr | None = None
     token_previous_keys: dict[str, str] = Field(default_factory=dict)
