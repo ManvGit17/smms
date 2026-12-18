@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { connectAccount, createVerifiedUser, logIn } from "./helpers";
 
-/** The local time (as a datetime-local value) a minute or two from now. */
-function soon(minutes: number): string {
-  const d = new Date(Date.now() + minutes * 60_000);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+/** A minute or two from now, as a datetime-local value in the browser's time zone. The config
+ *  fixes that zone, so it need not be the zone of the machine running the tests. */
+function soon(minutes: number, timeZone: string): string {
+  const at = new Date(Date.now() + minutes * 60_000);
+  return at.toLocaleString("sv-SE", { timeZone }).slice(0, 16).replace(" ", "T");
 }
 
-test("connect a fake account, write a post, schedule it and watch it publish", async ({ page, request }) => {
+test("connect a fake account, write a post, schedule it and watch it publish", async ({ page, request, timezoneId }) => {
   const { email } = await createVerifiedUser(request, "Maya Scheduler");
   await logIn(page, email);
   await connectAccount(page, `e2e-page-${Date.now()}`);
@@ -22,7 +22,7 @@ test("connect a fake account, write a post, schedule it and watch it publish", a
   await expect(page.getByText(/Saved \d/)).toBeVisible({ timeout: 15_000 });
 
   await page.getByRole("button", { name: "Schedule…" }).click();
-  await page.getByLabel("Date and time").fill(soon(2));
+  await page.getByLabel("Date and time").fill(soon(2, timezoneId!));
   await page.getByRole("dialog").getByRole("button", { name: "Schedule" }).click();
 
   // The post page. It flips to published on its own, without a refresh.
