@@ -200,3 +200,5 @@ jobs:
           image-ref: smms-api:ci
           severity: CRITICAL,HIGH
           exit-code: "1"
+          # Fail only on what a rebuild can fix; Debian lists many findings with no fix yet.
+          ignore-unfixed: true
