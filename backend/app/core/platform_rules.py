@@ -1,4 +1,4 @@
-"""Per-platform limits and validation checked before a post is queued."""
+"""Per-platform limits and validation shared across API and AI composer."""
 
 from __future__ import annotations
 
