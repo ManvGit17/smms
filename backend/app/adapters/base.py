@@ -1,7 +1,7 @@
 """The contract between the publishing pipeline and a social platform.
 
-The pipeline only ever talks to a `PlatformAdapter`. There is one implementation, the
-fake in `fake.py`; real ones go behind the same four methods. Adapters turn
+The pipeline only ever talks to a `PlatformAdapter`. The fake is in
+`fake.py`; the real ones sit behind the same four methods. Adapters turn
 whatever a platform says into the three kinds of failure the pipeline understands:
 
 - `TransientPlatformError`: try again later (network trouble, 5xx, a rate limit);
@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 
 class PlatformError(Exception):
@@ -87,4 +88,15 @@ class PlatformAdapter(Protocol):
 
     async def fetch_metrics(self, platform_post_id: str) -> dict[str, int]:
         """Reach, likes and so on for one post."""
+        ...
+
+
+@runtime_checkable
+class BatchMetricsAdapter(Protocol):
+    """Optional extension for platforms that support batch metric fetches."""
+
+    async def fetch_metrics_batch(
+        self, platform_post_ids: Sequence[str]
+    ) -> dict[str, dict[str, int]]:
+        """Fetch metrics for multiple posts in one call."""
         ...

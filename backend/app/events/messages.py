@@ -12,6 +12,7 @@ Every message that concerns one target carries the idempotency key
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import uuid
 from dataclasses import dataclass
@@ -44,6 +45,7 @@ class Topics:
     requested: str
     result: str
     dlq: str
+    metrics: str
 
     @classmethod
     def from_settings(cls) -> Topics:
@@ -52,12 +54,13 @@ class Topics:
             requested=f"{prefix}.publish.requested",
             result=f"{prefix}.publish.result",
             dlq=f"{prefix}.publish.dlq",
+            metrics=f"{prefix}.analytics.metrics",
         )
 
     def with_partitions(self) -> dict[str, int]:
         """Topic name -> partitions. A few per topic: publish volume is capped by the
         platforms' own limits, not by Kafka."""
-        return {self.requested: 3, self.result: 3, self.dlq: 1}
+        return {self.requested: 3, self.result: 3, self.dlq: 1, self.metrics: 1}
 
 
 def idempotency_key(post_id: uuid.UUID, social_account_id: uuid.UUID) -> str:
@@ -109,6 +112,14 @@ class PublishDeadLettered(Event):
     target_id: uuid.UUID | None = None
     reason: str
     detail: str | None = None
+
+
+class MetricSnapshot(Event):
+    """Analytics numbers for one platform post, produced by the metrics collector."""
+
+    platform_post_id: str
+    collected_at: dt.datetime
+    metrics: dict[str, int]  # keys: likes, comments, shares, reach (and any future ones)
 
 
 class UnreadableMessage(Exception):

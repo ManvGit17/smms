@@ -31,6 +31,7 @@ import json
 import re
 import time
 import uuid
+from collections.abc import Sequence
 from typing import Any
 
 import redis.asyncio as aioredis
@@ -169,3 +170,8 @@ class FakeAdapter:
             "comments": comments,
             "shares": shares,
         }
+
+    async def fetch_metrics_batch(
+        self, platform_post_ids: Sequence[str]
+    ) -> dict[str, dict[str, int]]:
+        return {ppid: await self.fetch_metrics(ppid) for ppid in platform_post_ids}
