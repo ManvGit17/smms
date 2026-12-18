@@ -1,4 +1,4 @@
-"""Workspaces, members, invitations, switching, and isolation over HTTP."""
+"""Workspaces, members, invitations, switching, isolation over HTTP, and analytics."""
 
 import pytest
 
@@ -134,8 +134,8 @@ class TestInvitationsAndSwitching:
         assert (await client.get(f"{API}/workspaces/current")).json()["id"] == str(
             admin.workspace_id
         )
-        # as an Analyst there: may look, may not create posts
-        assert (await client.get(f"{API}/posts")).status_code == 200
+        # as an Analyst there: may look at analytics, may not create posts
+        assert (await client.get(f"{API}/analytics/summary")).status_code == 200
         is_problem(await client.post(f"{API}/posts", json={"content": "x"}), 403, "forbidden")
 
     async def test_only_the_invited_address_can_accept(
@@ -290,3 +290,119 @@ class TestIsolationOverHttp:
         await login_as(bob)
         got = (await client.get(f"{API}/posts/{post['id']}")).json()
         assert got["title"] == "Secret" and len(got["media"]) == 1
+
+
+class TestAnalyticsApi:
+    async def test_endpoints_return_real_analytics_and_filter_by_platform_and_date(
+        self, client, db_session, team, force_state
+    ):
+        import datetime as dt
+
+        from backend.app.repositories.analytics import upsert_snapshot
+        from backend.app.services import account_service, post_service
+
+        # Empty workspace initially
+        empty_summary = (await client.get(f"{API}/analytics/summary")).json()
+        assert empty_summary["source"] == "real" and empty_summary["total_posts"] == 0
+        assert len((await client.get(f"{API}/analytics/platforms")).json()["items"]) == 6
+
+        owner, *_ = team
+        fb = await account_service.connect_account(
+            db_session, owner.workspace_id, owner.user_id, "Facebook", "fb-real", "FB"
+        )
+        tw = await account_service.connect_account(
+            db_session, owner.workspace_id, owner.user_id, "Twitter", "tw-real", "TW"
+        )
+        p1 = await post_service.create_draft(
+            db_session, owner.workspace_id, owner.user_id, "First", "hello fb", [fb.id]
+        )
+        p2 = await post_service.create_draft(
+            db_session, owner.workspace_id, owner.user_id, "Second", "hello tw", [tw.id]
+        )
+        p1 = await force_state(p1.id, "published")
+        p2 = await force_state(p2.id, "published")
+        p1.published_at = dt.datetime(2026, 11, 10, 12, 0, tzinfo=dt.UTC)
+        p2.published_at = dt.datetime(2026, 11, 20, 12, 0, tzinfo=dt.UTC)
+        p1.targets[0].platform_post_id = "fb_real_1"
+        p2.targets[0].platform_post_id = "tw_real_1"
+        await upsert_snapshot(
+            db_session,
+            "fb_real_1",
+            {"likes": 550, "comments": 45, "shares": 10, "reach": 10000},
+            dt.datetime(2026, 11, 10, 13, 0, tzinfo=dt.UTC),
+        )
+        await upsert_snapshot(
+            db_session,
+            "tw_real_1",
+            {"likes": 120, "comments": 10, "shares": 5, "reach": 1000},
+            dt.datetime(2026, 11, 20, 13, 0, tzinfo=dt.UTC),
+        )
+        await db_session.flush()
+
+        summary = (await client.get(f"{API}/analytics/summary")).json()
+        assert summary["source"] == "real" and summary["total_posts"] == 2
+        assert summary["total_likes"] == 670 and summary["total_comments"] == 55
+
+        facebook = (await client.get(f"{API}/analytics/summary?platform=Facebook")).json()
+        assert facebook["total_posts"] == 1 and facebook["total_likes"] == 550
+
+        # Date filter excludes p1 (Nov 10)
+        recent = (await client.get(f"{API}/analytics/summary?since=2026-11-15")).json()
+        assert recent["total_posts"] == 1 and recent["total_likes"] == 120
+
+        assert len((await client.get(f"{API}/analytics/posts")).json()["items"]) == 2
+        trending = (await client.get(f"{API}/analytics/trending?limit=2&days=60")).json()["items"]
+        assert (
+            len(trending) == 2 and trending[0]["engagement_rate"] >= trending[1]["engagement_rate"]
+        )
+        details = (await client.get(f"{API}/analytics/posts/fb_real_1")).json()
+        assert details["source"] == "real" and details["metrics"]["likes"] == 550
+        assert len(details["history"]) == 1
+
+    async def test_unknown_post_is_404(self, client, team):
+        is_problem(await client.get(f"{API}/analytics/posts/nope"), 404, "not-found")
+
+    async def test_exports(self, client, db_session, team, force_state):
+        import datetime as dt
+
+        from backend.app.repositories.analytics import upsert_snapshot
+        from backend.app.services import account_service, post_service
+
+        owner, *_ = team
+        fb = await account_service.connect_account(
+            db_session, owner.workspace_id, owner.user_id, "Facebook", "fb-exp", "FB"
+        )
+        p1 = await post_service.create_draft(
+            db_session, owner.workspace_id, owner.user_id, "Exp", "hello", [fb.id]
+        )
+        p1 = await force_state(p1.id, "published")
+        p1.published_at = dt.datetime(2026, 11, 15, 12, 0, tzinfo=dt.UTC)
+        p1.targets[0].platform_post_id = "fb_exp_1"
+        await upsert_snapshot(
+            db_session,
+            "fb_exp_1",
+            {"likes": 10, "comments": 2, "shares": 1, "reach": 100},
+            dt.datetime(2026, 11, 15, 13, 0, tzinfo=dt.UTC),
+        )
+        await db_session.flush()
+
+        csv = await client.get(f"{API}/analytics/export.csv")
+        assert csv.headers["content-type"].startswith("text/csv")
+        assert "attachment" in csv.headers["content-disposition"] and csv.text.startswith(
+            "Post ID,Platform"
+        )
+        assert csv.text.count("\n") == 2  # a header and one post
+        pdf = await client.get(f"{API}/analytics/export.pdf")
+        assert pdf.headers["content-type"] == "application/pdf" and pdf.content.startswith(b"%PDF")
+
+        # Background export job via HTTP
+        job_res = await client.post(f"{API}/analytics/exports", json={"format": "pdf"})
+        assert job_res.status_code == 202
+        job_id = job_res.json()["job_id"]
+        status_res = await client.get(f"{API}/analytics/exports/{job_id}")
+        assert status_res.status_code == 200 and status_res.json()["status"] == "ready"
+        dl = await client.get(status_res.json()["download_url"])
+        assert dl.status_code == 200 and dl.content.startswith(b"%PDF")
+
+    async def test_limit_is_validated(self, client, team):
+        is_problem(await client.get(f"{API}/analytics/trending?limit=0"), 422)
