@@ -16,6 +16,7 @@ from typing import Any
 
 from sqlalchemy import (
     CheckConstraint,
+    Date,
     DateTime,
     Enum,
     ForeignKey,
@@ -343,6 +344,49 @@ class PublishAttempt(Base):
     finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     error: Mapped[str | None] = mapped_column(Text)
     platform_post_id: Mapped[str | None] = mapped_column(String(255))
+
+
+class PostMetricSnapshot(Base):
+    """One metrics snapshot for one platform post, collected at a point in time.
+
+    Partitioned by month on `collected_at` (`RANGE (collected_at)`). PostgreSQL requires
+    the partition key to be part of the primary key and any unique constraint.
+    """
+
+    __tablename__ = "post_metrics"
+    __table_args__ = (
+        UniqueConstraint("platform_post_id", "collected_at", name="uq_post_metrics_ppid_at"),
+        Index("ix_post_metrics_ppid_at", "platform_post_id", "collected_at"),
+        {"postgresql_partition_by": "RANGE (collected_at)"},
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=text("uuidv7()"))
+    collected_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    platform_post_id: Mapped[str] = mapped_column(String(255), index=True)
+    likes: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    comments: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    shares: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    reach: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+
+
+class PostMetricDaily(Base):
+    """Daily rollup per platform_post_id (UTC date), maintained by the metrics consumer."""
+
+    __tablename__ = "post_metrics_daily"
+    __table_args__ = (
+        UniqueConstraint("platform_post_id", "metric_date", name="uq_post_metrics_daily_ppid_date"),
+        Index("ix_post_metrics_daily_ppid_date", "platform_post_id", "metric_date"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    platform_post_id: Mapped[str] = mapped_column(String(255), index=True)
+    metric_date: Mapped[dt.date] = mapped_column(Date)
+    likes: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    comments: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    shares: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    reach: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    snapshot_count: Mapped[int] = mapped_column(Integer, server_default="1", default=1)
+    updated_at: Mapped[dt.datetime] = updated_at_col()
 
 
 class OutboxMessage(Base):

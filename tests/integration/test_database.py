@@ -22,6 +22,8 @@ EXPECTED_TABLES = {
     "media_assets",
     "oauth_tokens",
     "outbox",
+    "post_metrics",
+    "post_metrics_daily",
     "post_targets",
     "posts",
     "publish_attempts",
