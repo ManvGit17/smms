@@ -1,0 +1,88 @@
+# Production-like full demo overlay:
+#   docker compose -f docker-compose.yml -f docker/compose.prod.yml up -d --build
+#
+# Brings up Postgres, SeaweedFS, Kafka, Redis, runs migrations + topic setup + demo seed,
+# and starts the API (serving the built frontend on :8000) and background workers.
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    environment:
+      SMMS_ENV: ${SMMS_ENV:-development}
+      SMMS_SECRET_KEY: ${SMMS_SECRET_KEY:?set SMMS_SECRET_KEY in .env}
+      SMMS_DB_HOST: postgres
+      SMMS_DB_PORT: "5432"
+      SMMS_DB_USER: ${SMMS_DB_USER:-smms}
+      SMMS_DB_PASSWORD: ${SMMS_DB_PASSWORD:?set SMMS_DB_PASSWORD in .env}
+      SMMS_DB_NAME: ${SMMS_DB_NAME:-smms}
+      SMMS_S3_ENDPOINT: http://seaweedfs:8333
+      SMMS_S3_ACCESS_KEY: ${SMMS_S3_ACCESS_KEY:-smms}
+      SMMS_S3_SECRET_KEY: ${SMMS_S3_SECRET_KEY:?set SMMS_S3_SECRET_KEY in .env}
+      SMMS_KAFKA_BOOTSTRAP: kafka:9092
+      SMMS_REDIS_URL: redis://redis:6379/0
+    command: >
+      sh -c "uv run --no-sync alembic upgrade head &&
+             uv run --no-sync python -m backend.app.cli create-topics &&
+             uv run --no-sync python scripts/seed_demo.py"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    environment:
+      SMMS_ENV: ${SMMS_ENV:-development}
+      SMMS_SECRET_KEY: ${SMMS_SECRET_KEY:?set SMMS_SECRET_KEY in .env}
+      SMMS_COOKIE_SECURE: ${SMMS_COOKIE_SECURE:-false}
+      SMMS_DB_HOST: postgres
+      SMMS_DB_PORT: "5432"
+      SMMS_DB_USER: ${SMMS_DB_USER:-smms}
+      SMMS_DB_PASSWORD: ${SMMS_DB_PASSWORD:?set SMMS_DB_PASSWORD in .env}
+      SMMS_DB_NAME: ${SMMS_DB_NAME:-smms}
+      SMMS_S3_ENDPOINT: http://seaweedfs:8333
+      SMMS_S3_ACCESS_KEY: ${SMMS_S3_ACCESS_KEY:-smms}
+      SMMS_S3_SECRET_KEY: ${SMMS_S3_SECRET_KEY:?set SMMS_S3_SECRET_KEY in .env}
+      SMMS_KAFKA_BOOTSTRAP: kafka:9092
+      SMMS_REDIS_URL: redis://redis:6379/0
+      SMMS_LOG_FORMAT: json
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 512m
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker/Dockerfile
+    environment:
+      SMMS_ENV: ${SMMS_ENV:-development}
+      SMMS_SECRET_KEY: ${SMMS_SECRET_KEY:?set SMMS_SECRET_KEY in .env}
+      SMMS_DB_HOST: postgres
+      SMMS_DB_PORT: "5432"
+      SMMS_DB_USER: ${SMMS_DB_USER:-smms}
+      SMMS_DB_PASSWORD: ${SMMS_DB_PASSWORD:?set SMMS_DB_PASSWORD in .env}
+      SMMS_DB_NAME: ${SMMS_DB_NAME:-smms}
+      SMMS_S3_ENDPOINT: http://seaweedfs:8333
+      SMMS_S3_ACCESS_KEY: ${SMMS_S3_ACCESS_KEY:-smms}
+      SMMS_S3_SECRET_KEY: ${SMMS_S3_SECRET_KEY:?set SMMS_S3_SECRET_KEY in .env}
+      SMMS_KAFKA_BOOTSTRAP: kafka:9092
+      SMMS_REDIS_URL: redis://redis:6379/0
+      SMMS_LOG_FORMAT: json
+      SMMS_WORKER_HEALTH_PORT: "9101"
+      SMMS_WORKER_HEALTH_HOST: 0.0.0.0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 512m

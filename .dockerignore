@@ -1,0 +1,17 @@
+.git
+.venv
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+frontend/blob-report
+var
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+__pycache__
+*.pyc
+.env
+.env.*
