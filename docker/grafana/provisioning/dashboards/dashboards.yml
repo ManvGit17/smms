@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: smms
+    orgId: 1
+    folder: SMMS
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

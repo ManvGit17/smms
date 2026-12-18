@@ -109,6 +109,30 @@ services:
         condition: service_healthy
     mem_limit: 512m
 
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    profiles: ["tools"]
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 256m
+
+  grafana:
+    image: grafana/grafana-oss:11.6.0
+    profiles: ["tools"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${SMMS_GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    mem_limit: 256m
+
 volumes:
   postgres-data:
   seaweedfs-data:
