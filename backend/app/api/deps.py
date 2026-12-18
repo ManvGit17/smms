@@ -29,7 +29,9 @@ REFRESH_COOKIE = "smms_refresh"
 CSRF_HEADER = "X-CSRF-Token"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
+# scope="function": commit before the response is sent, so a client that acts on the answer at
+# once finds what it was just told about.
+SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 # These two objects only describe the authentication scheme in the OpenAPI document, so
 # /docs can show an "Authorize" box. The checks themselves are in `get_principal`.
