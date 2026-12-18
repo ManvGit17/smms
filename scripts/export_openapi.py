@@ -1,8 +1,8 @@
 """Write the API's OpenAPI document to docs/openapi.json.
 
 The file is a committed snapshot: a test compares it with what the running code
-produces, so a change to the API is always a deliberate, reviewable change. Clients can be
-generated from this document.
+produces, so a change to the API is always a deliberate, reviewable change. The web
+client generates its TypeScript types from this document and checks it is not stale.
 
 Usage:
     uv run python scripts/export_openapi.py          # rewrite the snapshot

@@ -1,6 +1,6 @@
 """Connected social accounts, per workspace.
 
-The OAuth step is simulated here.
+The OAuth step is simulated here; `oauth_service` holds the real flows.
 """
 
 from __future__ import annotations

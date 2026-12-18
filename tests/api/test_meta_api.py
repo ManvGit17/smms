@@ -81,7 +81,7 @@ class TestOpenApi:
         assert bare == []
 
     def test_the_committed_snapshot_matches_the_code(self):
-        """docs/openapi.json is what clients are generated from. If this fails
+        """docs/openapi.json is what the web client is generated from. If this fails
         after an intended API change, run `uv run python scripts/export_openapi.py`."""
         committed = Path("docs/openapi.json").read_text(encoding="utf-8")
         current = json.dumps(app.openapi(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
@@ -103,7 +103,7 @@ class TestErrorHandling:
             raise RuntimeError("secret internal detail: password=hunter2")
 
         app.add_api_route("/__boom", boom, methods=["GET"])
-        # Routes added after start-up go first, ahead of any catch-all.
+        # Routes added after start-up land behind the web interface's catch-all; go first.
         app.router.routes.insert(0, app.router.routes.pop())
         try:
             response = await client.get("/__boom")
