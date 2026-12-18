@@ -36,6 +36,11 @@ NEVER_PUBLISH = [
     "htmlcov/*",
     ".pytest_cache/*",
     "var/*",
+    "frontend/node_modules/*",
+    "frontend/dist/*",
+    "frontend/playwright-report/*",
+    "frontend/test-results/*",
+    "frontend/lighthouse-report.json",
 ]
 ALLOWED = {".env.example"}
 
@@ -49,6 +54,11 @@ SAMPLES = [
     "htmlcov/index.html",
     ".pytest_cache/README.md",
     "var/uploads/0123456789abcdef0123456789abcdef.jpg",
+    "frontend/node_modules/react/index.js",
+    "frontend/dist/index.html",
+    "frontend/playwright-report/index.html",
+    "frontend/test-results/x/trace.zip",
+    "frontend/lighthouse-report.json",
 ]
 
 # Never walked: the repository itself and the local virtualenv.

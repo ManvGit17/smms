@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Every colour, size, radius, shadow and duration in the interface comes from
+ * here, so changing the look means changing this file only. Components use the Tailwind
+ * names generated from the @theme block (bg-surface, text-muted, border-line, ...).
+ *
+ * Contrast: text tokens are chosen to reach WCAG AA (4.5:1) on the surfaces they are used on,
+ * in both themes. Light is the default; dark follows the system unless the user picked one.
+ */
+
+:root {
+  color-scheme: light;
+  --c-bg: oklch(0.985 0.003 265);
+  --c-surface: oklch(1 0 0);
+  --c-surface-2: oklch(0.965 0.006 265);
+  --c-line: oklch(0.9 0.01 265);
+  --c-text: oklch(0.21 0.03 265);
+  --c-muted: oklch(0.45 0.025 265);
+  --c-primary: oklch(0.47 0.2 276);
+  --c-primary-hover: oklch(0.41 0.2 276);
+  --c-primary-fg: oklch(1 0 0);
+  --c-primary-soft: oklch(0.95 0.035 276);
+  --c-danger: oklch(0.5 0.2 25);
+  --c-danger-soft: oklch(0.96 0.025 25);
+  --c-success: oklch(0.45 0.13 150);
+  --c-success-soft: oklch(0.95 0.04 150);
+  --c-warning: oklch(0.47 0.11 75);
+  --c-warning-soft: oklch(0.96 0.05 85);
+  --c-info: oklch(0.47 0.13 235);
+  --c-info-soft: oklch(0.95 0.03 235);
+  --c-ring: oklch(0.55 0.22 276);
+  --shadow-1: 0 1px 2px oklch(0.2 0.03 265 / 0.06), 0 1px 3px oklch(0.2 0.03 265 / 0.08);
+  --shadow-2: 0 8px 24px oklch(0.2 0.03 265 / 0.14);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: oklch(0.17 0.02 265);
+  --c-surface: oklch(0.21 0.025 265);
+  --c-surface-2: oklch(0.25 0.025 265);
+  --c-line: oklch(0.33 0.025 265);
+  --c-text: oklch(0.96 0.01 265);
+  --c-muted: oklch(0.76 0.02 265);
+  --c-primary: oklch(0.72 0.15 276);
+  --c-primary-hover: oklch(0.78 0.14 276);
+  --c-primary-fg: oklch(0.17 0.03 276);
+  --c-primary-soft: oklch(0.29 0.07 276);
+  --c-danger: oklch(0.75 0.15 25);
+  --c-danger-soft: oklch(0.3 0.07 25);
+  --c-success: oklch(0.78 0.14 150);
+  --c-success-soft: oklch(0.29 0.06 150);
+  --c-warning: oklch(0.82 0.13 85);
+  --c-warning-soft: oklch(0.31 0.06 85);
+  --c-info: oklch(0.78 0.12 235);
+  --c-info-soft: oklch(0.29 0.05 235);
+  --c-ring: oklch(0.78 0.14 276);
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.4);
+  --shadow-2: 0 8px 24px oklch(0 0 0 / 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-bg: oklch(0.17 0.02 265);
+    --c-surface: oklch(0.21 0.025 265);
+    --c-surface-2: oklch(0.25 0.025 265);
+    --c-line: oklch(0.33 0.025 265);
+    --c-text: oklch(0.96 0.01 265);
+    --c-muted: oklch(0.76 0.02 265);
+    --c-primary: oklch(0.72 0.15 276);
+    --c-primary-hover: oklch(0.78 0.14 276);
+    --c-primary-fg: oklch(0.17 0.03 276);
+    --c-primary-soft: oklch(0.29 0.07 276);
+    --c-danger: oklch(0.75 0.15 25);
+    --c-danger-soft: oklch(0.3 0.07 25);
+    --c-success: oklch(0.78 0.14 150);
+    --c-success-soft: oklch(0.29 0.06 150);
+    --c-warning: oklch(0.82 0.13 85);
+    --c-warning-soft: oklch(0.31 0.06 85);
+    --c-info: oklch(0.78 0.12 235);
+    --c-info-soft: oklch(0.29 0.05 235);
+    --c-ring: oklch(0.78 0.14 276);
+    --shadow-1: 0 1px 2px oklch(0 0 0 / 0.4);
+    --shadow-2: 0 8px 24px oklch(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-primary-fg: var(--c-primary-fg);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-success: var(--c-success);
+  --color-success-soft: var(--c-success-soft);
+  --color-warning: var(--c-warning);
+  --color-warning-soft: var(--c-warning-soft);
+  --color-info: var(--c-info);
+  --color-info-soft: var(--c-info-soft);
+  --color-ring: var(--c-ring);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  --shadow-card: var(--shadow-1);
+  --shadow-pop: var(--shadow-2);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-in: fade-in 150ms var(--ease-out);
+  --animate-pop-in: pop-in 160ms var(--ease-out);
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--c-bg);
+    line-height: 1.5;
+    font-size: 0.9375rem;
+  }
+  * {
+    border-color: var(--c-line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  /* A link inside a sentence is underlined, so it never relies on colour alone. */
+  p a:not([class*="bg-"]),
+  li > a:not([class*="bg-"]):not([class*="block"]):not([class*="flex"]),
+  span > a:not([class*="bg-"]) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  ::selection {
+    background: var(--c-primary-soft);
+  }
+  /* Respect people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility sr-only-focusable {
+  &:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

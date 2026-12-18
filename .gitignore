@@ -22,6 +22,14 @@ htmlcov/
 # Runtime data written by the app (never publish: holds user content)
 var/
 
+# Frontend: installed packages, the build, and test output
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+frontend/lighthouse-report.json
+*.tsbuildinfo
+
 # OS junk
 .DS_Store
 Thumbs.db
