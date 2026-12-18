@@ -137,6 +137,231 @@
         "title": "AccountOut",
         "type": "object"
       },
+      "AdaptRequest": {
+        "properties": {
+          "media_count": {
+            "default": 0,
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Media Count",
+            "type": "integer"
+          },
+          "platforms": {
+            "items": {
+              "enum": [
+                "Facebook",
+                "Twitter",
+                "Instagram",
+                "LinkedIn",
+                "Mastodon",
+                "Bluesky"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Platforms",
+            "type": "array"
+          },
+          "transcript": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Transcript",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transcript",
+          "platforms"
+        ],
+        "title": "AdaptRequest",
+        "type": "object"
+      },
+      "AdaptResponse": {
+        "properties": {
+          "auto_published": {
+            "default": false,
+            "title": "Auto Published",
+            "type": "boolean"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformVariantOut"
+            },
+            "title": "Variants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "variants"
+        ],
+        "title": "AdaptResponse",
+        "type": "object"
+      },
+      "AnalyticsPlatform": {
+        "properties": {
+          "platform_id": {
+            "title": "Platform Id",
+            "type": "integer"
+          },
+          "platform_name": {
+            "title": "Platform Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform_id",
+          "platform_name"
+        ],
+        "title": "AnalyticsPlatform",
+        "type": "object"
+      },
+      "AnalyticsPost": {
+        "properties": {
+          "comments_count": {
+            "title": "Comments Count",
+            "type": "integer"
+          },
+          "content_summary": {
+            "title": "Content Summary",
+            "type": "string"
+          },
+          "engagement_rate": {
+            "title": "Engagement Rate",
+            "type": "number"
+          },
+          "likes_count": {
+            "title": "Likes Count",
+            "type": "integer"
+          },
+          "platform_name": {
+            "title": "Platform Name",
+            "type": "string"
+          },
+          "post_date": {
+            "format": "date-time",
+            "title": "Post Date",
+            "type": "string"
+          },
+          "post_id": {
+            "format": "uuid",
+            "title": "Post Id",
+            "type": "string"
+          },
+          "post_identifier": {
+            "title": "Post Identifier",
+            "type": "string"
+          },
+          "reach": {
+            "title": "Reach",
+            "type": "integer"
+          },
+          "shares_count": {
+            "title": "Shares Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "post_identifier",
+          "post_id",
+          "post_date",
+          "platform_name",
+          "likes_count",
+          "comments_count",
+          "shares_count",
+          "reach",
+          "engagement_rate",
+          "content_summary"
+        ],
+        "title": "AnalyticsPost",
+        "type": "object"
+      },
+      "AnalyticsPostDetails": {
+        "properties": {
+          "date": {
+            "format": "date-time",
+            "title": "Date",
+            "type": "string"
+          },
+          "history": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DailyMetricPoint"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/PostMetrics"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "post_identifier": {
+            "title": "Post Identifier",
+            "type": "string"
+          },
+          "source": {
+            "const": "real",
+            "default": "real",
+            "title": "Source",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post_identifier",
+          "platform",
+          "summary",
+          "date",
+          "metrics"
+        ],
+        "title": "AnalyticsPostDetails",
+        "type": "object"
+      },
+      "AnalyticsSummary": {
+        "properties": {
+          "source": {
+            "const": "real",
+            "default": "real",
+            "title": "Source",
+            "type": "string"
+          },
+          "total_comments": {
+            "title": "Total Comments",
+            "type": "integer"
+          },
+          "total_likes": {
+            "title": "Total Likes",
+            "type": "integer"
+          },
+          "total_posts": {
+            "title": "Total Posts",
+            "type": "integer"
+          },
+          "total_reach": {
+            "title": "Total Reach",
+            "type": "integer"
+          },
+          "total_shares": {
+            "title": "Total Shares",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_likes",
+          "total_comments",
+          "total_shares",
+          "total_reach",
+          "total_posts"
+        ],
+        "title": "AnalyticsSummary",
+        "type": "object"
+      },
       "BlueskyConnectIn": {
         "properties": {
           "app_password": {
@@ -186,6 +411,26 @@
           "files"
         ],
         "title": "Body_posts_add_media",
+        "type": "object"
+      },
+      "Body_transcription_upload_audio": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "maxLength": 16,
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_transcription_upload_audio",
         "type": "object"
       },
       "BulkAccountCreate": {
@@ -267,6 +512,40 @@
         "title": "ChangePasswordRequest",
         "type": "object"
       },
+      "DailyMetricPoint": {
+        "properties": {
+          "comments": {
+            "title": "Comments",
+            "type": "integer"
+          },
+          "likes": {
+            "title": "Likes",
+            "type": "integer"
+          },
+          "metric_date": {
+            "format": "date",
+            "title": "Metric Date",
+            "type": "string"
+          },
+          "reach": {
+            "title": "Reach",
+            "type": "integer"
+          },
+          "shares": {
+            "title": "Shares",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "metric_date",
+          "likes",
+          "comments",
+          "shares",
+          "reach"
+        ],
+        "title": "DailyMetricPoint",
+        "type": "object"
+      },
       "EmailRequest": {
         "properties": {
           "email": {
@@ -280,6 +559,119 @@
           "email"
         ],
         "title": "EmailRequest",
+        "type": "object"
+      },
+      "ExportJobOut": {
+        "properties": {
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "pdf"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "format"
+        ],
+        "title": "ExportJobOut",
+        "type": "object"
+      },
+      "ExportRequest": {
+        "properties": {
+          "format": {
+            "default": "csv",
+            "enum": [
+              "csv",
+              "pdf"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Facebook",
+                  "Twitter",
+                  "Instagram",
+                  "LinkedIn",
+                  "Mastodon",
+                  "Bluesky"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "title": "ExportRequest",
         "type": "object"
       },
       "FieldProblem": {
@@ -549,6 +941,60 @@
         "title": "Page[AccountOut]",
         "type": "object"
       },
+      "Page_AnalyticsPlatform_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsPlatform"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[AnalyticsPlatform]",
+        "type": "object"
+      },
+      "Page_AnalyticsPost_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsPost"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[AnalyticsPost]",
+        "type": "object"
+      },
       "Page_InvitationOut_": {
         "properties": {
           "items": {
@@ -630,6 +1076,33 @@
         "title": "Page[PostOut]",
         "type": "object"
       },
+      "Page_TrendingPost_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrendingPost"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[TrendingPost]",
+        "type": "object"
+      },
       "Page_WorkspaceRef_": {
         "properties": {
           "items": {
@@ -657,6 +1130,50 @@
         "title": "Page[WorkspaceRef]",
         "type": "object"
       },
+      "PlatformVariantOut": {
+        "properties": {
+          "ai_generated": {
+            "default": true,
+            "title": "Ai Generated",
+            "type": "boolean"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "Facebook",
+              "Twitter",
+              "Instagram",
+              "LinkedIn",
+              "Mastodon",
+              "Bluesky"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "ready_to_schedule": {
+            "title": "Ready To Schedule",
+            "type": "boolean"
+          },
+          "rule_issues": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Rule Issues",
+            "type": "array"
+          }
+        },
+        "required": [
+          "platform",
+          "content",
+          "ready_to_schedule"
+        ],
+        "title": "PlatformVariantOut",
+        "type": "object"
+      },
       "PostCreate": {
         "properties": {
           "account_ids": {
@@ -682,6 +1199,39 @@
           }
         },
         "title": "PostCreate",
+        "type": "object"
+      },
+      "PostMetrics": {
+        "properties": {
+          "comments": {
+            "title": "Comments",
+            "type": "integer"
+          },
+          "engagement_rate": {
+            "title": "Engagement Rate",
+            "type": "number"
+          },
+          "likes": {
+            "title": "Likes",
+            "type": "integer"
+          },
+          "reach": {
+            "title": "Reach",
+            "type": "integer"
+          },
+          "shares": {
+            "title": "Shares",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "likes",
+          "comments",
+          "shares",
+          "reach",
+          "engagement_rate"
+        ],
+        "title": "PostMetrics",
         "type": "object"
       },
       "PostOut": {
@@ -1175,6 +1725,138 @@
           "token"
         ],
         "title": "TokenRequest",
+        "type": "object"
+      },
+      "TranscriptionConfigOut": {
+        "properties": {
+          "ai_adapt_enabled": {
+            "title": "Ai Adapt Enabled",
+            "type": "boolean"
+          },
+          "max_audio_bytes": {
+            "title": "Max Audio Bytes",
+            "type": "integer"
+          },
+          "max_audio_seconds": {
+            "title": "Max Audio Seconds",
+            "type": "integer"
+          },
+          "privacy_note": {
+            "title": "Privacy Note",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "browser",
+              "whisper",
+              "fake"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "server_upload_enabled": {
+            "title": "Server Upload Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "server_upload_enabled",
+          "max_audio_bytes",
+          "max_audio_seconds",
+          "privacy_note",
+          "ai_adapt_enabled"
+        ],
+        "title": "TranscriptionConfigOut",
+        "type": "object"
+      },
+      "TranscriptionJobOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript"
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "provider"
+        ],
+        "title": "TranscriptionJobOut",
+        "type": "object"
+      },
+      "TrendingPost": {
+        "properties": {
+          "comments": {
+            "title": "Comments",
+            "type": "integer"
+          },
+          "engagement_rate": {
+            "title": "Engagement Rate",
+            "type": "number"
+          },
+          "likes": {
+            "title": "Likes",
+            "type": "integer"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "post_identifier": {
+            "title": "Post Identifier",
+            "type": "string"
+          },
+          "reach": {
+            "title": "Reach",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "post_identifier",
+          "platform",
+          "likes",
+          "comments",
+          "reach",
+          "engagement_rate"
+        ],
+        "title": "TrendingPost",
         "type": "object"
       },
       "UserOut": {
@@ -1962,6 +2644,966 @@
         ]
       }
     },
+    "/api/v1/analytics/export.csv": {
+      "get": {
+        "operationId": "analytics_export_csv",
+        "parameters": [
+          {
+            "description": "Filter by platform",
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Facebook",
+                    "Twitter",
+                    "Instagram",
+                    "LinkedIn",
+                    "Mastodon",
+                    "Bluesky"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by platform",
+              "title": "Platform"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "CSV file"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Download per-post metrics as CSV",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/export.pdf": {
+      "get": {
+        "operationId": "analytics_export_pdf",
+        "parameters": [
+          {
+            "description": "Filter by platform",
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Facebook",
+                    "Twitter",
+                    "Instagram",
+                    "LinkedIn",
+                    "Mastodon",
+                    "Bluesky"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by platform",
+              "title": "Platform"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "PDF file"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Download per-post metrics as PDF",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/exports": {
+      "post": {
+        "operationId": "analytics_start_export",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Start a background analytics export (for large date ranges)",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/exports/{job_id}": {
+      "get": {
+        "operationId": "analytics_get_export_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found (also what another workspace's id looks like)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Check status of a background analytics export",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/exports/{job_id}/download": {
+      "get": {
+        "operationId": "analytics_download_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "text/csv": {}
+            },
+            "description": "Export file"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found (also what another workspace's id looks like)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Download a completed background analytics export",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/platforms": {
+      "get": {
+        "operationId": "analytics_list_platforms",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AnalyticsPlatform_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Platforms with analytics",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/posts": {
+      "get": {
+        "operationId": "analytics_list_post_metrics",
+        "parameters": [
+          {
+            "description": "Filter by platform",
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Facebook",
+                    "Twitter",
+                    "Instagram",
+                    "LinkedIn",
+                    "Mastodon",
+                    "Bluesky"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by platform",
+              "title": "Platform"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AnalyticsPost_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Per-post metrics",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/posts/{post_identifier}": {
+      "get": {
+        "operationId": "analytics_get_post_metrics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_identifier",
+            "required": true,
+            "schema": {
+              "title": "Post Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsPostDetails"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found (also what another workspace's id looks like)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "One post's metrics and daily history",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/summary": {
+      "get": {
+        "operationId": "analytics_get_summary",
+        "parameters": [
+          {
+            "description": "Filter by platform",
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Facebook",
+                    "Twitter",
+                    "Instagram",
+                    "LinkedIn",
+                    "Mastodon",
+                    "Bluesky"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by platform",
+              "title": "Platform"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "ISO date (UTC), inclusive",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO date (UTC), inclusive",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Totals for published posts",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/trending": {
+      "get": {
+        "operationId": "analytics_get_trending",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter by platform",
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Facebook",
+                    "Twitter",
+                    "Instagram",
+                    "LinkedIn",
+                    "Mastodon",
+                    "Bluesky"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by platform",
+              "title": "Platform"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TrendingPost_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Highest engagement in the last N days",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/api/v1/auth/change-password": {
       "post": {
         "description": "Ends every session, including this one: log in again afterwards.",
@@ -2534,6 +4176,132 @@
         "summary": "Switch to another workspace you belong to",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/composer/adapt": {
+      "post": {
+        "description": "Returns AI-generated draft variants checked against each platform's rules. Variants are never auto-published and any variant breaking a rule has `ready_to_schedule=false`.",
+        "operationId": "composer_adapt_for_platforms",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Adapt spoken or written text into editable per-platform drafts",
+        "tags": [
+          "composer"
+        ]
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "description": "A Server-Sent Events stream of changes to this workspace's posts. Each `post.changed` event names the post and its new status; fetch the post for the details. Events can be missed, so also refresh when the stream (re)connects.",
+        "operationId": "events_events",
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {}
+            },
+            "description": "An event stream."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Live updates",
+        "tags": [
+          "events"
         ]
       }
     },
@@ -3771,6 +5539,225 @@
         ]
       }
     },
+    "/api/v1/transcription/config": {
+      "get": {
+        "operationId": "transcription_get_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Active voice transcription and AI composer configuration",
+        "tags": [
+          "transcription"
+        ]
+      }
+    },
+    "/api/v1/transcription/upload": {
+      "post": {
+        "operationId": "transcription_upload_audio",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_transcription_upload_audio"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Request too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Upload audio for server-side transcription (deleted immediately after)",
+        "tags": [
+          "transcription"
+        ]
+      }
+    },
+    "/api/v1/transcription/{job_id}": {
+      "get": {
+        "operationId": "transcription_get_transcription_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not logged in, or the session has expired"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not allowed (role, CSRF token or unverified email)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Not found (also what another workspace's id looks like)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Poll transcription job status",
+        "tags": [
+          "transcription"
+        ]
+      }
+    },
     "/api/v1/users/me": {
       "get": {
         "operationId": "users_get_me",
@@ -4552,6 +6539,22 @@
     {
       "description": "Download uploaded files.",
       "name": "media"
+    },
+    {
+      "description": "Post analytics collected from published posts.",
+      "name": "analytics"
+    },
+    {
+      "description": "Voice dictation config and optional audio transcription.",
+      "name": "transcription"
+    },
+    {
+      "description": "Optional AI draft adaptation per platform.",
+      "name": "composer"
+    },
+    {
+      "description": "Live updates (Server-Sent Events).",
+      "name": "events"
     },
     {
       "description": "Liveness and readiness.",
