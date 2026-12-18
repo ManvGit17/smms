@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMMS: write once, schedule, publish, measure</title>
+  <meta name="description" content="A tour of SMMS, a social media management tool built with FastAPI, Kafka and React.">
+  <style>
+    :root { --bg:#f9fafb; --card:#fff; --text:#111827; --muted:#4b5563; --line:#e5e7eb; --accent:#4643c9; --on-accent:#fff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0b0f19; --card:#151a27; --text:#f3f4f6; --muted:#a7b0c0; --line:#2b3244; --accent:#8c99ff; --on-accent:#0b0f19; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui, "Segoe UI", sans-serif; }
+    main, header, footer { max-width:1040px; margin:0 auto; padding:0 20px; }
+    header { padding-top:64px; text-align:center; }
+    h1 { font-size:clamp(2rem, 5vw, 3rem); line-height:1.15; margin:0 0 12px; }
+    h2 { margin:72px 0 8px; font-size:1.5rem; }
+    h3 { margin:40px 0 4px; font-size:1.1rem; }
+    p { margin:0 0 16px; color:var(--muted); }
+    header p { max-width:640px; margin-inline:auto; font-size:1.1rem; }
+    a { color:var(--accent); }
+    .buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:24px 0 32px; }
+    .button { padding:10px 20px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; font-weight:600; }
+    .button.primary { background:var(--accent); color:var(--on-accent); }
+    .note { border:1px solid var(--line); background:var(--card); border-radius:10px; padding:12px 16px; font-size:.95rem; }
+    img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+    .phones { display:flex; flex-wrap:wrap; justify-content:center; gap:24px; }
+    .phones a { width:min(300px, 100%); }
+    ul { color:var(--muted); padding-left:20px; }
+    pre { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+    footer { padding-block:56px 40px; text-align:center; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SMMS</h1>
+    <p>A social media management tool: connect accounts, write drafts, schedule posts, publish them and see how they did.</p>
+    <div class="buttons">
+      <a class="button primary" href="https://github.com/ManvGit17/smms">View the code</a>
+      <a class="button" href="https://github.com/ManvGit17/smms#run-it">Run it yourself</a>
+    </div>
+    <p class="note">These are screenshots, not a live demo. The bakery, its accounts and all the numbers are made up.
+      Facebook, Instagram, X and LinkedIn are simulated. Mastodon and Bluesky adapters are included but have not yet been checked against real accounts.</p>
+  </header>
+
+  <main>
+    <h2>Dashboard</h2>
+    <p>What is connected, what is waiting and what is coming up next.</p>
+    <a href="screenshots/dashboard.png"><img src="screenshots/dashboard.png" width="1280" height="800" alt="Dashboard with counts of accounts, drafts, scheduled and published posts, upcoming posts and top posts"></a>
+
+    <h2>Write once, preview each platform</h2>
+    <p>Choose the accounts, type or dictate the post, and each platform's limit is checked as you go. Drafts save by themselves.</p>
+    <a href="screenshots/compose.png"><img src="screenshots/compose.png" width="1280" height="800" loading="lazy" alt="Post editor with two accounts selected and a preview for each"></a>
+
+    <h2>Plan ahead</h2>
+    <p>A calendar where a scheduled post can be dragged to another day, and a queue that can be filtered by state, account and date.</p>
+    <a href="screenshots/calendar.png"><img src="screenshots/calendar.png" width="1280" height="800" loading="lazy" alt="Month calendar with published and scheduled posts"></a>
+    <h3>Queue</h3>
+    <a href="screenshots/queue.png"><img src="screenshots/queue.png" width="1280" height="800" loading="lazy" alt="Queue listing scheduled and published posts"></a>
+    <h3>Drafts</h3>
+    <a href="screenshots/drafts.png"><img src="screenshots/drafts.png" width="1280" height="800" loading="lazy" alt="List of drafts"></a>
+
+    <h2>See how posts did</h2>
+    <p>Likes, comments and engagement per post, with CSV and PDF export.</p>
+    <a href="screenshots/analytics.png"><img src="screenshots/analytics.png" width="1280" height="800" loading="lazy" alt="Analytics table of posts with likes and comments"></a>
+
+    <h2>Accounts</h2>
+    <a href="screenshots/accounts.png"><img src="screenshots/accounts.png" width="1280" height="800" loading="lazy" alt="Four connected social accounts"></a>
+
+    <h2>Dark theme and phones</h2>
+    <a href="screenshots/dashboard-dark.png"><img src="screenshots/dashboard-dark.png" width="1280" height="800" loading="lazy" alt="The dashboard in the dark theme"></a>
+    <h3>On a phone</h3>
+    <div class="phones">
+      <a href="screenshots/phone-dashboard.png"><img src="screenshots/phone-dashboard.png" width="750" height="1520" loading="lazy" alt="The dashboard on a phone"></a>
+      <a href="screenshots/phone-queue.png"><img src="screenshots/phone-queue.png" width="750" height="1520" loading="lazy" alt="The queue on a phone"></a>
+    </div>
+
+    <h2>How it works</h2>
+    <ul>
+      <li>A typed HTTP API in FastAPI, with PostgreSQL for data and S3-compatible storage for media.</li>
+      <li>Publishing goes through Kafka: a scheduler, an outbox relay, publishers and a result consumer, with retries and protection against posting twice.</li>
+      <li>A React and TypeScript web interface, with live status updates.</li>
+      <li>Workspaces with roles, so a team sees and does only what it should.</li>
+    </ul>
+  </main>
+
+  <footer><p>MIT licensed. Source on <a href="https://github.com/ManvGit17/smms">GitHub</a>.</p></footer>
+</body>
+</html>

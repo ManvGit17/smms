@@ -4,6 +4,8 @@ A social media management tool: connect accounts, write drafts, schedule posts,
 publish them, and view analytics. It is a typed HTTP API (FastAPI), a Kafka publishing
 pipeline with its workers, and a React web interface.
 
+**[See what it looks like](https://manvgit17.github.io/smms/)**: a tour with screenshots.
+
 > **Status:** the Mastodon and Bluesky adapters are covered by recorded contract tests and
 > have not yet been checked against real accounts. Without connected accounts, posts go to a built-in
 > fake platform, so the whole app runs with no external accounts or paid keys.
@@ -29,7 +31,7 @@ pipeline with its workers, and a React web interface.
   PDF export (large ranges run in the background). A collector worker fetches metrics from
   the platforms and sends them through Kafka into PostgreSQL.
 - **Voice drafting:** dictate a draft in the composer. Browser speech recognition is the
-  default (no audio leaves the browser); local Whisper on the CPU is optional
+  default (no audio reaches SMMS, though the browser may send it to its speech vendor); local Whisper on the CPU is optional
   (`SMMS_TRANSCRIBER_PROVIDER=whisper`, install with `uv sync --extra whisper`).
 - **AI adaptation (optional, off by default):** set `SMMS_LLM_BASE_URL` to any
   OpenAI-compatible endpoint, such as a local one, to get per-platform variants of a draft.
